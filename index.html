@@ -1,0 +1,321 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Work+Sans:wght@300;400;600&display=swap');
+
+    :root {
+      --midnight: #0b0b12;
+      --wine: #4a0f2a;
+      --ember: #ff6a3d;
+      --rose: #ff3d7f;
+      --gold: #f4c95d;
+      --mist: rgba(255, 255, 255, 0.9);
+      --glass: rgba(13, 12, 18, 0.55);
+      --shadow: rgba(9, 6, 16, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 700px at 15% 20%, rgba(255, 61, 127, 0.18), transparent 60%),
+        radial-gradient(1000px 800px at 85% 15%, rgba(244, 201, 93, 0.2), transparent 60%),
+        radial-gradient(900px 700px at 50% 95%, rgba(255, 106, 61, 0.18), transparent 60%),
+        linear-gradient(135deg, #0a0a12 0%, #170b1e 35%, #0e1626 100%);
+      color: #f6f1f8;
+      font-family: "Work Sans", "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .stage {
+      min-height: 100vh;
+      padding: 28px 16px 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .aurora::before,
+    .aurora::after {
+      content: "";
+      position: absolute;
+      width: 55vw;
+      height: 55vw;
+      border-radius: 50%;
+      filter: blur(30px);
+      opacity: 0.5;
+      animation: drift 18s ease-in-out infinite;
+    }
+
+    .aurora::before {
+      top: -10%;
+      left: -10%;
+      background: rgba(255, 61, 127, 0.3);
+    }
+
+    .aurora::after {
+      bottom: -15%;
+      right: -5%;
+      background: rgba(244, 201, 93, 0.28);
+      animation-delay: -6s;
+    }
+
+    .wrapper {
+      width: min(100%, 1040px);
+      display: grid;
+      gap: 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel {
+      background: var(--glass);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 30px 70px var(--shadow);
+      padding: 28px 22px;
+      backdrop-filter: blur(18px);
+      animation: lift 1.1s ease-out;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 61, 127, 0.18);
+      color: #ffd6e6;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-family: "Cinzel", "Times New Roman", serif;
+      font-size: clamp(2.1rem, 7vw, 3.6rem);
+      letter-spacing: 0.06em;
+      color: #fff5fb;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: rgba(246, 241, 248, 0.78);
+    }
+
+    .portrait {
+      width: min(74vw, 240px);
+      aspect-ratio: 4 / 5;
+      border-radius: 22px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 20px 40px rgba(255, 61, 127, 0.25);
+      margin: 10px auto 18px;
+      display: block;
+      animation: breathe 5s ease-in-out infinite;
+    }
+
+    .note {
+      font-size: 1.02rem;
+      line-height: 1.7;
+      margin: 0 0 16px;
+      color: rgba(246, 241, 248, 0.82);
+    }
+
+    .note strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .buttons {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: "Work Sans", "Segoe UI", sans-serif;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--rose), var(--ember));
+      color: #fff;
+      box-shadow: 0 16px 28px rgba(255, 61, 127, 0.35);
+    }
+
+    .secondary {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--midnight);
+    }
+
+    button:hover { transform: translateY(-2px) scale(1.01); }
+
+    .reveal {
+      display: none;
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1a1523;
+      animation: fadeUp 0.8s ease;
+    }
+
+    .reveal h3 {
+      margin: 0 0 8px;
+      font-family: "Cinzel", "Times New Roman", serif;
+      color: var(--wine);
+    }
+
+    .signature {
+      margin-top: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      font-size: 0.72rem;
+      color: rgba(26, 21, 35, 0.7);
+    }
+
+    .side {
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .reveal-panel { display: none; }
+
+    .quote {
+      margin: 0;
+      font-family: "Cinzel", "Times New Roman", serif;
+      font-size: 1.6rem;
+      line-height: 1.5;
+      color: #fff1f7;
+    }
+
+    .quote span { color: var(--gold); }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    }
+
+    @keyframes lift {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-20px) translateX(25px); }
+    }
+
+    @media (min-width: 900px) {
+      .wrapper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px;
+        align-items: center;
+      }
+
+      .panel { padding: 34px 36px; }
+
+      .buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+      .portrait { width: 240px; margin: 8px 0 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora"></div>
+
+  <main class="stage">
+    <div class="wrapper">
+      <section class="panel welcome">
+        <div class="badge">Welcome</div>
+        <h1>Hey Mazeedah</h1>
+        <p class="subtitle">I made something just for you.</p>
+        <img class="portrait" src="1771082683580.jpg" alt="Her Photo" />
+        <div class="buttons">
+          <button class="primary" onclick="openMessage()">Open the message</button>
+          <button class="secondary" onclick="openMessage()">I’m ready</button>
+          <button class="secondary" onclick="revealPromise()">Will you be my val if it’s not too late?</button>
+        </div>
+      </section>
+
+      <section id="message-panel" class="panel side reveal-panel">
+        <div class="badge">For You</div>
+        <p class="quote">
+          Some people feel like a <span>calm harbor</span> and a <span>spark at the same time</span>.
+        </p>
+        <div class="divider"></div>
+        <p class="note">
+          I owe you honesty. When you reached out, I hid behind school and silence.
+          That was not fair. You deserve someone who shows up with clarity, not excuses.
+        </p>
+        <p class="note">
+          But even in the quiet, I kept thinking about your <strong>laugh</strong>, your <strong>light</strong>,
+          and the way you make ordinary moments feel like celebrations.
+          If this is too late, I will still be grateful for you.
+          If it is not, I would love another chance to be intentional.
+        </p>
+        <div class="reveal">
+          <h3>Happy Valentine's Day</h3>
+          <p>
+            No pressure. Just honesty and a soft place to land.
+            If you are open to it, I would love to make you smile again.
+          </p>
+          <p class="signature">Always cheering for you</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    function openMessage() {
+      const panel = document.getElementById("message-panel");
+      panel.style.display = "grid";
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function revealPromise() {
+      const panel = document.getElementById("message-panel");
+      panel.style.display = "grid";
+      const reveal = panel.querySelector(".reveal");
+      reveal.style.display = "block";
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  </script>
+</body>
+</html>
